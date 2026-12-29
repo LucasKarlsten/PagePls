@@ -4,7 +4,7 @@
 
 Page through the built-in Looking For Group browser in WoW Forever. Scroll down for the next page, up for the previous one, or use the gold arrows between the message and invite buttons.
 
-**Test build.** The page calculations and simulated UI tests pass locally. Live client behavior still needs verification.
+Designed for the built-in WoW Forever LFG browser. Use `/pagepls off` to restore normal scrolling.
 
 ## Install
 
