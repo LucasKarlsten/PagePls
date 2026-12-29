@@ -1,0 +1,9 @@
+## Interface: 16001, 16002
+## Title: PagePls
+## Author: LucasKarlsten
+## Version: 0.1.0
+## Notes: Turn the WoW Forever group finder one page at a time.
+## SavedVariablesPerCharacter: PagePlsDB
+
+Pages.lua
+PagePls.lua
