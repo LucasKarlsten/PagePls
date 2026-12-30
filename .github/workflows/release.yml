@@ -41,7 +41,7 @@ jobs:
           persist-credentials: false
       - name: Package PagePls
         run: |
-          zip -X PagePls.zip PagePls/PagePls.toc PagePls/Pages.lua PagePls/PagePls.lua
+          zip -X PagePls.zip PagePls/PagePls.toc PagePls/Pages.lua PagePls/PagePls.lua PagePls/Icon.tga
           unzip -t PagePls.zip
       - name: Publish version from the addon manifest
         id: github_release
@@ -57,7 +57,7 @@ jobs:
           fi
           gh release create "v$version" PagePls.zip --target "$GITHUB_SHA" \
             --title "PagePls v$version" \
-            --notes 'Download PagePls.zip and extract it into Interface/AddOns/ for WoW Forever. Scroll over the LFG browse list to turn pages. Use /pagepls off to restore normal scrolling.'
+            --notes 'Download PagePls.zip and extract it into Interface/AddOns/ for WoW Forever. Scroll over the LFG browse list to turn pages. Click the blue book on the minimap to toggle paging. The same icon now appears in the AddOn List.'
           echo "created=true" >> "$GITHUB_OUTPUT"
       - name: Check CurseForge version lookup without uploading
         if: steps.github_release.outputs.created != 'true' && !inputs.submit_existing && vars.CURSEFORGE_PROJECT_ID != ''
@@ -73,7 +73,7 @@ jobs:
         run: |
           gh release download "$TAG" --pattern PagePls.zip --clobber
           unzip -t PagePls.zip
-          for file in PagePls/PagePls.toc PagePls/Pages.lua PagePls/PagePls.lua; do
+          for file in PagePls/PagePls.toc PagePls/Pages.lua PagePls/PagePls.lua PagePls/Icon.tga; do
             unzip -p PagePls.zip "$file" | cmp - "$file"
           done
       - name: Submit to CurseForge

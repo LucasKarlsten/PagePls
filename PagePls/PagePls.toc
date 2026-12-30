@@ -1,7 +1,8 @@
 ## Interface: 16001, 16002
 ## Title: PagePls
+## IconTexture: Interface\AddOns\PagePls\Icon.tga
 ## Author: LucasKarlsten
-## Version: 0.1.1
+## Version: 0.1.2
 ## Notes: Turn the WoW Forever group finder one page at a time.
 ## SavedVariablesPerCharacter: PagePlsDB
 

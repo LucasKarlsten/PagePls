@@ -41,6 +41,53 @@ local function restore()
     gap:Hide()
 end
 
+local minimapButton, icon
+
+local function updateIcon()
+    if not icon then return end
+    icon:SetDesaturated(not PagePlsDB.enabled)
+    icon:SetAlpha(PagePlsDB.enabled and 1 or 0.55)
+    if GameTooltip:IsOwned(minimapButton) then
+        GameTooltip:SetText("PagePls")
+        GameTooltip:AddLine(PagePlsDB.enabled and "|cff66ff66ON|r" or "|cffff6666OFF|r")
+        GameTooltip:AddLine("Left-click to toggle LFG paging.", 1, 1, 1)
+        GameTooltip:Show()
+    end
+end
+
+local function setEnabled(enabled)
+    PagePlsDB.enabled = enabled
+    updateIcon()
+    if browse and not enabled then restore() else schedule() end
+end
+
+local function createMinimapButton()
+    if minimapButton or not Minimap then return end
+    local button = CreateFrame("Button", "PagePlsMinimapButton", Minimap)
+    minimapButton = button
+    button:SetSize(31, 31)
+    button:SetFrameStrata("MEDIUM")
+    button:SetFrameLevel(Minimap:GetFrameLevel() + 8)
+    button:SetPoint("CENTER", Minimap, "CENTER", -79, 0)
+    button:RegisterForClicks("LeftButtonUp")
+    button:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+    icon = button:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(21, 21)
+    icon:SetPoint("CENTER")
+    icon:SetTexture("Interface\\AddOns\\PagePls\\Icon.tga")
+    local border = button:CreateTexture(nil, "OVERLAY")
+    border:SetSize(53, 53)
+    border:SetPoint("TOPLEFT")
+    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    button:SetScript("OnEnter", function()
+        GameTooltip:SetOwner(button, "ANCHOR_LEFT")
+        updateIcon()
+    end)
+    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    button:SetScript("OnClick", function() setEnabled(not PagePlsDB.enabled) end)
+    updateIcon()
+end
+
 local function turn(delta)
     local target = math.max(1, math.min(#pages, page + delta))
     if target ~= page then
@@ -121,8 +168,7 @@ refresh = function()
     if not ok then
         if not warned then print("PagePls: " .. tostring(err)) end
         warned = true
-        PagePlsDB.enabled = false
-        restore()
+        setEnabled(false)
     end
 end
 
@@ -179,6 +225,7 @@ events:SetScript("OnEvent", function(_, event, name)
         PagePlsDB = PagePlsDB or {}
         if PagePlsDB.enabled == nil then PagePlsDB.enabled = true end
     end
+    if event == "PLAYER_LOGIN" and PagePlsDB then createMinimapButton() end
     if PagePlsDB and not browse then attach() end
 end)
 
@@ -190,8 +237,7 @@ SlashCmdList.PAGEPLS = function(input)
             box:GetDataProviderSize(), box:GetHeight(), box:GetDerivedScrollOffset(), tostring(active == true)))
     end
     if command == "off" or command == "on" then
-        PagePlsDB.enabled = command == "on"
-        if browse and not PagePlsDB.enabled then restore() else schedule() end
+        setEnabled(command == "on")
     elseif command == "next" or command == "prev" then
         if active and browse:IsVisible() then turn(command == "next" and 1 or -1) end
         return

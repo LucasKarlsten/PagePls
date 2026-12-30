@@ -138,3 +138,36 @@ SlashCmdList.PAGEPLS("on")
 flush()
 assert(pager.visible and not bar.visible)
 print("Late load, scroll, layout, refresh, filter and restore tests passed")
+
+Minimap,GameTooltip=widget(),widget()
+function Minimap:GetFrameLevel() return 1 end
+function GameTooltip:IsOwned(owner) return self.owner==owner end
+function GameTooltip:SetOwner(owner) self.owner=owner end
+function GameTooltip:AddLine(line) self.lines=self.lines..line end
+function GameTooltip:SetText(text) self.lines=text end
+local art=widget()
+function art:SetDesaturated(v) self.gray=v end
+function art:SetTexture(v) self.path=v end
+local create=CreateFrame
+function CreateFrame(kind,name,parent)
+    assert(kind=="Button" and name=="PagePlsMinimapButton" and parent==Minimap)
+    local f=create()
+    function f:CreateTexture(_,layer) return layer=="ARTWORK" and art or widget() end
+    return f
+end
+event(nil,"PLAYER_LOGIN")
+local button=frames[6]
+assert(button and art.path=="Interface\\AddOns\\PagePls\\Icon.tga" and art.gray==false)
+button.scripts.OnEnter()
+button.scripts.OnClick()
+flush()
+assert(art.gray and not PagePlsDB.enabled and GameTooltip.lines:find("OFF"))
+assert(bar.visible and box.scripts.OnMouseWheel==native)
+button.scripts.OnClick()
+flush()
+assert(not art.gray and pager.visible and GameTooltip.lines:find("ON"))
+SlashCmdList.PAGEPLS("off")
+assert(art.gray)
+button.scripts.OnLeave()
+assert(not GameTooltip.visible)
+print("Minimap toggle, tooltip and slash command sync passed")

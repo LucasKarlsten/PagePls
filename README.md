@@ -4,7 +4,7 @@
 
 Page through the built-in Looking For Group browser in WoW Forever. Scroll down for the next page, up for the previous one, or use the gold arrows between the message and invite buttons.
 
-Designed for the built-in WoW Forever LFG browser. Use `/pagepls off` to restore normal scrolling.
+Left-click the blue book on the minimap to toggle paging per character. The book turns gray when paging is off. Use `/pagepls off` to restore normal scrolling.
 
 ## Install
 
